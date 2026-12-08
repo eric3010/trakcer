@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUIET PROGRESS OS</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0d1424;
+      --panel-2: #131c31;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --purple: #8b5cf6;
+      --green: #10b981;
+      --red: #f43f5e;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    /* Top Header */
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #8b5cf6, #3b82f6); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #fff; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { border: none; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; color: #fff; transition: 0.15s; }
+    .btn:hover { opacity: 0.9; }
+    .btn-green { background: var(--green); }
+    .btn-purple { background: var(--purple); }
+    .btn-cyan { background: var(--cyan); color: #042f2e; }
+    .btn-amber { background: var(--amber); color: #1c1917; }
+    .btn-primary { background: var(--primary); }
+    .btn-outline { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Navigation Tabs */
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .nav-tab { background: var(--panel); border: 1px solid var(--border); color: var(--muted); padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .nav-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Panels & Cards */
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 16px; }
+
+    .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .kpi-title { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin: 8px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    input, select { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); border-radius: 9px; padding: 8px 12px; font-size: 13px; outline: none; }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    /* List Items */
+    .tx-item { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2); border: 1px solid var(--border); padding: 11px 14px; border-radius: 11px; margin-bottom: 8px; gap: 10px; }
+    .tx-left b { font-size: 14px; }
+    .tx-left small { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+    .tx-right { display: flex; align-items: center; gap: 8px; }
+    .icon-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 7px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
+    .icon-btn:hover { color: #fff; border-color: var(--primary); }
+    .icon-btn.del:hover { color: var(--red); border-color: var(--red); }
+
+    /* Habit Matrix */
+    .grid-wrap { overflow-x: auto; }
+    table.habit-grid { border-collapse: collapse; width: 100%; min-width: 750px; font-size: 12px; }
+    table.habit-grid th, table.habit-grid td { border: 1px solid var(--border); text-align: center; padding: 6px 4px; }
+    table.habit-grid th.h-name, table.habit-grid td.h-name { text-align: left; padding: 6px 10px; min-width: 150px; position: sticky; left: 0; background: var(--panel); z-index: 2; font-weight: 600; }
+    .w1 { background: rgba(139, 92, 246, 0.25); color: #ddd6fe; }
+    .w2 { background: rgba(16, 185, 129, 0.25); color: #a7f3d0; }
+    .w3 { background: rgba(236, 72, 153, 0.25); color: #fbcfe8; }
+    .w4 { background: rgba(245, 158, 11, 0.25); color: #fde68a; }
+    .w5 { background: rgba(59, 130, 246, 0.25); color: #bfdbfe; }
+    .chk-cell { cursor: pointer; user-select: none; font-weight: 700; }
+    .chk-cell.done { background: rgba(16, 185, 129, 0.35); color: #34d399; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; }
+    .modal-box h3 { margin: 0 0 12px; font-size: 16px; }
+    .modal-box input, .modal-box select { width: 100%; margin-bottom: 10px; }
+    .hidden { display: none !important; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--panel-2); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 13px; margin: 4px; }
+    .prog-wrap { background: var(--panel); border: 1px solid var(--border); height: 8px; border-radius: 6px; overflow: hidden; margin-top: 8px; width: 100%; }
+    .prog-bar { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width 0.3s ease; }
+    .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding-bottom: 8px; }
+    @media (max-width: 980px) {
+      .week-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    }
+    .day-col { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; min-height: 220px; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .day-col-header { font-size: 12px; font-weight: 700; color: var(--cyan); border-bottom: 1px solid var(--border); padding-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+    .day-card { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 7px 8px; font-size: 11px; word-break: break-word; }
+    .day-card.done { opacity: 0.6; border-color: var(--green); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="brand">
+      <div class="logo">QP</div>
+      <div>
+        <h1>QUIET PROGRESS OS</h1>
+        <p id="sync-status">Local Storage & Google Sheets • Avtomatik saqlanadi</p>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <button class="btn btn-green" onclick="openTxModal()">+ Xarajat / Kirim</button>
+      <button class="btn btn-purple" onclick="openHabitModal()">+ Odat</button>
+      <button class="btn btn-cyan" onclick="openRoutineModal()">+ Routine</button>
+      <button class="btn btn-cyan" onclick="openGoalModal()">+ Maqsad</button>
+      <button class="btn btn-amber" onclick="openEventModal()">+ 1-martalik</button>
+    </div>
+  </div>
+
+  <!-- NAVIGATION TABS -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="goTab('finance', this)">Moliya & Davrlar</div>
+    <div class="nav-tab" onclick="goTab('compare', this)">Oylik & Yillik Analiz (Compare)</div>
+    <div class="nav-tab" onclick="goTab('habit', this)">Habit Matrix (5 Hafta)</div>
+    <div class="nav-tab" onclick="goTab('routine', this)">Daily Routine</div>
+    <div class="nav-tab" onclick="goTab('goals', this)">Maqsadlar (Roadmap)</div>
+    <div class="nav-tab" onclick="goTab('sync', this)">Kategoriyalar & Sync</div>
+  </div>
+
+  <!-- 1. MOLIYA & DAVRLAR -->
+  <div id="tab-finance">
+    <div class="panel toolbar">
+      <div class="row">
+        <span style="font-size:12px; font-weight:700; color:var(--primary)">OYLIK DAVR (SALARY INTERVAL):</span>
+        <select id="month-sel" onchange="renderFinance()"></select>
+        <button class="btn btn-outline btn-sm" onclick="openMonthModal()">+ Yangi davr</button>
+        <button class="btn btn-outline btn-sm" onclick="editCurrentMonth()">Tahrirlash</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCurrentMonth()">O'chirish</button>
+      </div>
+      <div class="row">
+        <span style="font-size:12px; color:var(--muted)">Valyuta:</span>
+        <select id="curr-sel" onchange="renderFinance()">
+          <option value="UZS">UZS (so'm)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 4 KPI CARDS -->
+    <div class="grid-4">
+      <div class="kpi-card">
+        <div class="kpi-title">DAVR DAROMADI (KIRIM)</div>
+        <div class="kpi-val" style="color:var(--green)" id="kpi-inc">0</div>
+        <div class="kpi-sub" id="kpi-dates">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">DAVR XARAJATI (CHIQIM)</div>
+        <div class="kpi-val" style="color:var(--red)" id="kpi-exp">0</div>
+        <div class="kpi-sub" id="kpi-count">0 ta yozuv</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">SOF JAMG'ARMA (QOLDIQ)</div>
+        <div class="kpi-val" style="color:var(--primary)" id="kpi-sav">0</div>
+        <div class="kpi-sub" id="kpi-sav-pct">0% jamg'arildi</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">KUNLIK O'RTACHA XARAJAT</div>
+        <div class="kpi-val" style="color:var(--amber)" id="kpi-daily">0</div>
+        <div class="kpi-sub" id="kpi-days">30 kunlik davr</div>
+      </div>
+    </div>
+
+    <!-- CHART + LIST -->
+    <div class="grid-2">
+      <div class="panel">
+        <h3 style="margin:0 0 14px; font-size:13px; color:var(--muted); text-transform:uppercase">Kategoriyalar bo'yicha xarajat</h3>
+        <canvas id="finPieChart" height="220"></canvas>
+      </div>
+      <div class="panel">
+        <div class="toolbar" style="margin-bottom:12px">
+          <h3 style="margin:0; font-size:13px; color:var(--muted); text-transform:uppercase">Tanlangan davr yozuvlari</h3>
+          <button class="btn btn-outline btn-sm" style="color:var(--green)" onclick="openTxModal()">+ Yangi qo'shish</button>
+        </div>
+        <div id="tx-list" style="max-height:320px; overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. OYLIK & YILLIK ANALIZ + COMPARE -->
+  <div id="tab-compare" class="hidden">
+    <div class="panel">
+      <h3 style="margin:0 0 12px; font-size:14px; color:var(--muted); text-transform:uppercase">Ikkita davr yoki intervalni taqqoslash (Compare)</h3>
+      <div class="row" style="margin-bottom:12px">
+        <div>
+          <label style="font-size:11px; color:var(--muted)">1-Davr (yoki sana):</label>
+          <select id="cmp-m1" onchange="syncCmpDates(1)"></select>
+          <div class="row" style="margin-top:6px">
+            <input type="date" id="cmp-s1" onchange="renderCompare()">
+            <input type="date" id="cmp-e1" onchange="renderCompare()">
+          </div>
+        </div>
+        <div>
+          <label style="font-size:11px; color:var(--muted)">2-Davr (yoki sana):</label>
+          <select id="cmp-m2" onchange="syncCmpDates(2)"></select>
+          <div class="row" style="margin-top:6px">
+            <input type="date" id="cmp-s2" onchange="renderCompare()">
+            <input type="date" id="cmp-e2" onchange="renderCompare()">
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div><canvas id="cmpBarChart" height="200"></canvas></div>
+        <div id="cmp-summary"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin:0 0 12px; font-size:14px; color:var(--muted); text-transform:uppercase">Barcha oylar bo'yicha yillik dinamika (Kirim vs Chiqim)</h3>
+      <canvas id="annualBarChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- 3. HABIT MATRIX (5 HAFTA) & CHARTS -->
+  <div id="tab-habit" class="hidden">
+    <div class="panel">
+      <div class="toolbar" style="margin-bottom:12px">
+        <h3 style="margin:0; font-size:15px">Habit Matrix (5 Hafta)</h3>
+        <div class="row">
+          <input type="month" id="hab-month" onchange="renderHabits()">
+          <button class="btn btn-purple btn-sm" onclick="openHabitModal()">+ Odat</button>
+        </div>
+      </div>
+      <div class="grid-wrap">
+        <table class="habit-grid" id="habit-table"></table>
+      </div>
+      <div id="habit-manage-list" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:6px"></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="panel">
+        <h3 style="margin:0 0 10px; font-size:13px; color:var(--muted)">Kunlik bajarilish dinamikasi (Line %)</h3>
+        <canvas id="habLineChart" height="170"></canvas>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 10px; font-size:13px; color:var(--muted)">Odatlar bo'yicha natija (Bar)</h3>
+        <canvas id="habBarChart" height="170"></canvas>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 10px; font-size:13px; color:var(--muted)">Umumiy bajarilish nisbati (Pie)</h3>
+        <canvas id="habPieChart" height="170"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar" style="margin-bottom:10px">
+        <h3 style="margin:0; font-size:14px">Bir martalik / Unexpected eventlar <small style="color:var(--muted); font-weight:normal">(statistikaga qo'shilmaydi)</small></h3>
+        <button class="btn btn-amber btn-sm" onclick="openEventModal()">+ Qo'shish</button>
+      </div>
+      <div id="event-list"></div>
+    </div>
+  </div>
+
+  <!-- 3.5 DAILY ROUTINE -->
+  <div id="tab-routine" class="hidden">
+    <div class="panel toolbar">
+      <div class="row">
+        <h3 style="margin:0; font-size:15px">Haftalik & Kalendar Routine</h3>
+        <select id="routine-day-filter" onchange="renderRoutine()">
+          <option value="ALL">Barcha kunlar (Haftalik oyna)</option>
+          <option value="1">Dushanba</option>
+          <option value="2">Seshanba</option>
+          <option value="3">Chorshanba</option>
+          <option value="4">Payshanba</option>
+          <option value="5">Juma</option>
+          <option value="6">Shanba</option>
+          <option value="0">Yakshanba</option>
+        </select>
+        <input type="date" id="routine-cal-date" onchange="renderRoutine()" title="Kalendar sana bo'yicha maxsus tartib">
+      </div>
+      <div class="row">
+        <span id="routine-progress-text" style="font-size:13px; font-weight:700; color:var(--green)">0% bajarildi</span>
+        <button class="btn btn-cyan btn-sm" onclick="openRoutineModal()">+ Yangi blok</button>
+      </div>
+    </div>
+
+    <!-- Kalendar kun uchun alohida tartib -->
+    <div class="panel" id="cal-specific-panel">
+      <div class="toolbar" style="margin-bottom:8px">
+        <h4 style="margin:0; font-size:13px; color:var(--amber)">📅 Tanlangan kalendar kun uchun maxsus tartib (<span id="cal-date-label"></span>)</h4>
+        <button class="btn btn-amber btn-sm" onclick="openRoutineModal('', true)">+ Shu kunga qo'shish</button>
+      </div>
+      <div id="cal-routine-list"></div>
+    </div>
+
+    <!-- Haftalik oyna (7 kun birdaniga) -->
+    <div class="panel">
+      <div id="routine-list"></div>
+    </div>
+  </div>
+
+  <!-- 4. MAQSADLAR (ROADMAP) -->
+  <div id="tab-goals" class="hidden">
+    <div class="panel">
+      <div class="toolbar" style="margin-bottom:12px">
+        <h3 style="margin:0; font-size:15px">Maqsadlar (Roadmap)</h3>
+        <button class="btn btn-cyan btn-sm" onclick="openGoalModal()">+ Yangi maqsad</button>
+      </div>
+      <div id="goal-list"></div>
+    </div>
+  </div>
+
+  <!-- 5. KATEGORIYALAR & GOOGLE SHEETS SYNC -->
+  <div id="tab-sync" class="hidden">
+    <div class="grid-2">
+      <div class="panel">
+        <h3 style="margin:0 0 10px; font-size:14px">Kategoriyalarni boshqarish</h3>
+        <div class="row" style="margin-bottom:12px">
+          <input type="text" id="new-cat-name" placeholder="Yangi kategoriya nomi..." style="flex:1">
+          <button class="btn btn-primary" onclick="addCategory()">Qo'shish</button>
+        </div>
+        <div id="cat-badges"></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin:0 0 10px; font-size:14px">Google Sheets API Sozlamalari</h3>
+        <input type="text" id="api-url-input" style="width:100%; margin-bottom:10px" placeholder="https://script.google.com/macros/s/.../exec">
+        <div class="row">
+          <button class="btn btn-primary" onclick="saveApiUrl()">URL Saqlash</button>
+          <button class="btn btn-green" onclick="syncFromSheets()">Sheets'dan yuklash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODALS -->
+<div id="tx-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3 id="tx-modal-title">Yozuv qo'shish</h3>
+    <input type="hidden" id="tx-edit-id">
+    <select id="tx-type"><option value="Chiqim">Chiqim</option><option value="Kirim">Kirim (Salary)</option></select>
+    <input type="date" id="tx-date">
+    <select id="tx-cat"></select>
+    <input type="number" id="tx-amount" placeholder="Summa (so'm)">
+    <input type="text" id="tx-note" placeholder="Izoh">
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModals()">Bekor</button>
+      <button class="btn btn-green" onclick="saveTx()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div id="month-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3 id="m-modal-title">Yangi davr qo'shish</h3>
+    <input type="hidden" id="m-edit-id">
+    <input type="text" id="m-name" placeholder="Masalan: Dekabr-Yanvar (10.12 - 09.01)">
+    <input type="date" id="m-start">
+    <input type="date" id="m-end">
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModals()">Bekor</button>
+      <button class="btn btn-primary" onclick="saveMonth()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div id="habit-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3 id="h-modal-title">Odat qo'shish</h3>
+    <input type="hidden" id="h-edit-id">
+    <input type="text" id="h-name" placeholder="Odat nomi (masalan: 1 soat Rus tili)">
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModals()">Bekor</button>
+      <button class="btn btn-purple" onclick="saveHabit()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div id="goal-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3 id="g-modal-title">Maqsad qo'shish</h3>
+    <input type="hidden" id="g-edit-id">
+    <input type="text" id="g-title" placeholder="Maqsad nomi">
+    <input type="date" id="g-date">
+    <div class="row">
+      <input type="number" id="g-current" placeholder="Hozirgi (masalan: 0)" style="flex:1">
+      <input type="number" id="g-target-num" placeholder="Maqsad (masalan: 100)" style="flex:1">
+    </div>
+    <input type="text" id="g-unit" placeholder="Birlik (masalan: %, $, dars, km)">
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModals()">Bekor</button>
+      <button class="btn btn-cyan" onclick="saveGoal()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div id="goal-prog-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3>Progress qo'shish</h3>
+    <input type="hidden" id="gp-id">
+    <p id="gp-title" style="font-size:13px; color:var(--muted); margin:0 0 10px"></p>
+    <input type="number" id="gp-add" placeholder="Qancha qo'shilsin? (masalan: 10)">
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModals()">Bekor</button>
+      <button class="btn btn-green" onclick="addGoalProgress()">Qo'shish</button>
+    </div>
+  </div>
+</div>
+
+<div id="event-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3>1-martalik Event qo'shish</h3>
+    <input type="date" id="ev-date">
+    <input type="text" id="ev-name" placeholder="Event nomi">
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModals()">Bekor</button>
+      <button class="btn btn-amber" onclick="saveEvent()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<div id="routine-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <h3 id="r-modal-title">Routine bloki qo'shish</h3>
+    <input type="hidden" id="r-edit-id">
+    <input type="text" id="r-time" placeholder="Vaqt (masalan: 09:00 - 14:00)">
+    <input type="text" id="r-title" placeholder="Mashg'ulot nomi (masalan: Universitet)">
+    <select id="r-days" onchange="toggleRoutineDateInput()">
+      <option value="ALL">Har kuni</option>
+      <option value="1,2,3,4,5">Ish kunlari (Du - Ju)</option>
+      <option value="2,4,6">Juft kunlar (Se, Pay, Sha)</option>
+      <option value="1,3,5">Toq kunlar (Du, Cho, Ju)</option>
+      <option value="6,0">Dam olish kunlari (Sha - Yak)</option>
+      <option value="1">Faqat Dushanba</option>
+      <option value="2">Faqat Seshanba</option>
+      <option value="3">Faqat Chorshanba</option>
+      <option value="4">Faqat Payshanba</option>
+      <option value="5">Faqat Juma</option>
+      <option value="6">Faqat Shanba</option>
+      <option value="0">Faqat Yakshanba</option>
+      <option value="DATE">Maxsus kalendar sana (1 kunlik)</option>
+    </select>
+    <input type="date" id="r-specific-date" class="hidden">
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModals()">Bekor</button>
+      <button class="btn btn-cyan" onclick="saveRoutine()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyjQOXQb28sBxP2HP92miQPFAt5QFcHj52Pzo9KV9t7dMT5OedVctoOhnUW00bNz2nzEg/exec";
+  let API_URL = localStorage.getItem("qp_api_url") || DEFAULT_API;
+  document.getElementById("api-url-input").value = API_URL;
+
+  const today = new Date().toISOString().split("T")[0];
+  document.getElementById("hab-month").value = today.slice(0, 7);
+  document.getElementById("routine-cal-date").value = today;
+
+  let DB = JSON.parse(localStorage.getItem("qp_db")) || {
+    categories: ["Oziq-ovqat", "Transport", "Yotoqxona / Ijara", "Oylik Maosh", "Ta'lim", "Boshqa"],
+    months: [{ id: "m1", name: "Noyabr-Dekabr Oyligi (10.11 - 09.12)", start: "2026-11-10", end: "2026-12-09" }],
+    expenses: [],
+    habits: [{ id: "h1", name: "Sport / Gym", doneDates: [] }, { id: "h2", name: "1 soat Rus tili", doneDates: [] }],
+    events: [],
+    goals: [],
+    routines: [
+      { id: "r1", time: "09:00 - 14:00", title: "Universitet darslari", days: "1,2,3,4,5", doneDates: [] },
+      { id: "r2", time: "15:00 - 16:00", title: "Rus tili (mustaqil)", days: "ALL", doneDates: [] },
+      { id: "r3", time: "17:00 - 01:00", title: "Ish (Accounts Receivable)", days: "1,2,3,4,5", doneDates: [] },
+      { id: "r4", time: "01:30 - 02:30", title: "Gym / Mashg'ulot", days: "2,4,6", doneDates: [] }
+    ]
+  };
+
+  let charts = {};
+
+  function saveDB() {
+    localStorage.setItem("qp_db", JSON.stringify(DB));
+  }
+
+  async function pushSheets(payload) {
+    if (!API_URL) return;
+    try {
+      await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    } catch (e) { console.log("Sheets sync background:", e); }
+  }
+
+  async function syncFromSheets() {
+    if (!API_URL) return alert("API URL kiriting!");
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      if (data.categories && data.categories.length) DB.categories = data.categories;
+      if (data.months && data.months.length) DB.months = data.months.map((m, i) => ({ id: "m" + i, name: m.name, start: m.start, end: m.end }));
+      if (data.expenses) DB.expenses = data.expenses.map((x, i) => ({ id: "e" + i, ...x }));
+      if (data.habits) DB.habits = data.habits.map((h, i) => ({ id: "h" + i, ...h }));
+      if (data.events) DB.events = data.events.map((ev, i) => ({ id: "ev" + i, ...ev }));
+      if (data.roadmap) DB.goals = data.roadmap.map((g, i) => ({ id: "g" + i, ...g }));
+      saveDB();
+      renderAll();
+      alert("Google Sheets bilan sinxronlandi!");
+    } catch (e) {
+      alert("Sheets'dan yuklashda xatolik: " + e.message);
+    }
+  }
+
+  function saveApiUrl() {
+    API_URL = document.getElementById("api-url-input").value.trim();
+    localStorage.setItem("qp_api_url", API_URL);
+    alert("API URL saqlandi!");
+  }
+
+  function goTab(name, el) {
+    document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    ["finance", "compare", "habit", "routine", "goals", "sync"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+    if (name === "compare") { populateCompare(); renderCompare(); }
+  }
+
+  function closeModals() {
+    document.querySelectorAll(".modal-bg").forEach(m => m.classList.add("hidden"));
+  }
+
+  function fmt(n) {
+    const curr = document.getElementById("curr-sel").value;
+    return curr === "UZS" ? Number(n).toLocaleString() + " so'm" : "$" + (Number(n) / 12800).toFixed(2);
+  }
+
+  /* ================= MOLIYA ================= */
+  function populateMonths() {
+    const sel = document.getElementById("month-sel");
+    const prev = sel.value;
+    sel.innerHTML = DB.months.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+    if (prev && DB.months.some(m => m.id === prev)) sel.value = prev;
+  }
+
+  function renderFinance() {
+    populateMonths();
+    const mId = document.getElementById("month-sel").value;
+    const m = DB.months.find(x => x.id === mId) || { start: "", end: "" };
+    const list = DB.expenses.filter(x => (!m.start || x.date >= m.start) && (!m.end || x.date <= m.end));
+
+    let inc = 0, exp = 0, cats = {};
+    list.forEach(x => {
+      if (x.type === "Kirim") inc += Number(x.amount);
+      else { exp += Number(x.amount); cats[x.category] = (cats[x.category] || 0) + Number(x.amount); }
+    });
+
+    const days = m.start && m.end ? Math.max(1, Math.round((new Date(m.end) - new Date(m.start)) / 86400000) + 1) : 30;
+    document.getElementById("kpi-inc").innerText = fmt(inc);
+    document.getElementById("kpi-dates").innerText = `${m.start || "—"} → ${m.end || "—"}`;
+    document.getElementById("kpi-exp").innerText = fmt(exp);
+    document.getElementById("kpi-count").innerText = `${list.length} ta yozuv`;
+    document.getElementById("kpi-sav").innerText = fmt(inc - exp);
+    document.getElementById("kpi-sav-pct").innerText = inc > 0 ? `${Math.round(((inc - exp) / inc) * 100)}% jamg'arildi` : "0% jamg'arildi";
+    document.getElementById("kpi-daily").innerText = fmt(Math.round(exp / days));
+    document.getElementById("kpi-days").innerText = `${days} kunlik davr`;
+
+    document.getElementById("tx-list").innerHTML = list.slice().reverse().map(x => `
+      <div class="tx-item">
+        <div class="tx-left">
+          <b>${x.category} <span style="color:var(--muted); font-weight:400">${x.note ? "• " + x.note : ""}</span></b>
+          <small>${x.date}</small>
+        </div>
+        <div class="tx-right">
+          <b style="color:${x.type === 'Kirim' ? 'var(--green)' : 'var(--red)'}">${x.type === 'Kirim' ? '+' : '-'}${fmt(x.amount)}</b>
+          <button class="icon-btn" onclick="openTxModal('${x.id}')">✎</button>
+          <button class="icon-btn del" onclick="deleteTx('${x.id}')">✕</button>
+        </div>
+      </div>
+    `).join("") || `<p style="color:var(--muted); font-size:13px">Bu davrda yozuvlar yo'q.</p>`;
+
+    if (charts.finPie) charts.finPie.destroy();
+    charts.finPie = new Chart(document.getElementById("finPieChart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(cats),
+        datasets: [{ data: Object.values(cats), backgroundColor: ["#8b5cf6", "#38bdf8", "#34d399", "#f59e0b", "#f43f5e", "#ec4899"], borderWidth: 0 }]
+      },
+      options: { plugins: { legend: { position: "right", labels: { color: "#cbd5e1" } } } }
+    });
+  }
+
+  function openTxModal(id = "") {
+    document.getElementById("tx-cat").innerHTML = DB.categories.map(c => `<option value="${c}">${c}</option>`).join("");
+    document.getElementById("tx-edit-id").value = id;
+    if (id) {
+      const x = DB.expenses.find(e => e.id === id);
+      document.getElementById("tx-modal-title").innerText = "Yozuvni tahrirlash";
+      document.getElementById("tx-type").value = x.type;
+      document.getElementById("tx-date").value = x.date;
+      document.getElementById("tx-cat").value = x.category;
+      document.getElementById("tx-amount").value = x.amount;
+      document.getElementById("tx-note").value = x.note || "";
+    } else {
+      document.getElementById("tx-modal-title").innerText = "Yozuv qo'shish";
+      document.getElementById("tx-date").value = today;
+      document.getElementById("tx-amount").value = "";
+      document.getElementById("tx-note").value = "";
+    }
+    document.getElementById("tx-modal").classList.remove("hidden");
+  }
+
+  function saveTx() {
+    const id = document.getElementById("tx-edit-id").value;
+    const obj = {
+      id: id || "e" + Date.now(),
+      type: document.getElementById("tx-type").value,
+      date: document.getElementById("tx-date").value,
+      category: document.getElementById("tx-cat").value,
+      amount: Number(document.getElementById("tx-amount").value),
+      note: document.getElementById("tx-note").value
+    };
+    if (!obj.amount) return alert("Summani kiriting!");
+    if (id) {
+      const idx = DB.expenses.findIndex(x => x.id === id);
+      if (idx > -1) DB.expenses[idx] = obj;
+    } else {
+      DB.expenses.push(obj);
+      pushSheets({ action: "addExpense", ...obj });
+    }
+    saveDB(); closeModals(); renderFinance();
+  }
+
+  function deleteTx(id) {
+    if (!confirm("Yozuvni o'chirasizmi?")) return;
+    DB.expenses = DB.expenses.filter(x => x.id !== id);
+    saveDB(); renderFinance();
+  }
+
+  /* ================= DAVRLAR (MONTHS) ================= */
+  function openMonthModal(id = "") {
+    document.getElementById("m-edit-id").value = id;
+    if (id) {
+      const m = DB.months.find(x => x.id === id);
+      document.getElementById("m-modal-title").innerText = "Davrni tahrirlash";
+      document.getElementById("m-name").value = m.name;
+      document.getElementById("m-start").value = m.start;
+      document.getElementById("m-end").value = m.end;
+    } else {
+      document.getElementById("m-modal-title").innerText = "Yangi davr qo'shish";
+      document.getElementById("m-name").value = "";
+      document.getElementById("m-start").value = today;
+      document.getElementById("m-end").value = today;
+    }
+    document.getElementById("month-modal").classList.remove("hidden");
+  }
+
+  function editCurrentMonth() {
+    const id = document.getElementById("month-sel").value;
+    if (id) openMonthModal(id);
+  }
+
+  function saveMonth() {
+    const id = document.getElementById("m-edit-id").value;
+    const obj = { id: id || "m" + Date.now(), name: document.getElementById("m-name").value, start: document.getElementById("m-start").value, end: document.getElementById("m-end").value };
+    if (!obj.name) return;
+    if (id) {
+      const idx = DB.months.findIndex(x => x.id === id);
+      if (idx > -1) DB.months[idx] = obj;
+    } else {
+      DB.months.push(obj);
+      pushSheets({ action: "saveMonth", ...obj });
+    }
+    saveDB(); closeModals(); renderFinance();
+  }
+
+  function deleteCurrentMonth() {
+    const id = document.getElementById("month-sel").value;
+    if (DB.months.length <= 1) return alert("Kamida 1 ta davr qolishi kerak!");
+    if (!confirm("Tanlangan davrni o'chirasizmi?")) return;
+    DB.months = DB.months.filter(x => x.id !== id);
+    saveDB(); renderFinance();
+  }
+
+  /* ================= COMPARE & ANNUAL ================= */
+  function populateCompare() {
+    const opts = DB.months.map(m => `<option value="${m.id}">${m.name}</option>`).join("");
+    document.getElementById("cmp-m1").innerHTML = opts;
+    document.getElementById("cmp-m2").innerHTML = opts;
+    if (DB.months.length > 1) document.getElementById("cmp-m2").selectedIndex = 1;
+    syncCmpDates(1, false); syncCmpDates(2, false);
+  }
+
+  function syncCmpDates(n, doRender = true) {
+    const m = DB.months.find(x => x.id === document.getElementById("cmp-m" + n).value);
+    if (m) {
+      document.getElementById("cmp-s" + n).value = m.start;
+      document.getElementById("cmp-e" + n).value = m.end;
+    }
+    if (doRender) renderCompare();
+  }
+
+  function renderCompare() {
+    const calcRange = (s, e) => {
+      const arr = DB.expenses.filter(x => (!s || x.date >= s) && (!e || x.date <= e));
+      return {
+        inc: arr.filter(x => x.type === "Kirim").reduce((a, b) => a + Number(b.amount), 0),
+        exp: arr.filter(x => x.type === "Chiqim").reduce((a, b) => a + Number(b.amount), 0)
+      };
+    };
+    const r1 = calcRange(document.getElementById("cmp-s1").value, document.getElementById("cmp-e1").value);
+    const r2 = calcRange(document.getElementById("cmp-s2").value, document.getElementById("cmp-e2").value);
+
+    document.getElementById("cmp-summary").innerHTML = `
+      <div class="tx-item"><div><b>1-Davr</b><small>Kirim: ${fmt(r1.inc)}</small></div><b style="color:var(--red)">Chiqim: ${fmt(r1.exp)}</b></div>
+      <div class="tx-item"><div><b>2-Davr</b><small>Kirim: ${fmt(r2.inc)}</small></div><b style="color:var(--red)">Chiqim: ${fmt(r2.exp)}</b></div>
+      <div class="tx-item"><div><b>Farq (2-davr - 1-davr)</b></div><b style="color:${r2.exp > r1.exp ? 'var(--red)' : 'var(--green)'}">${fmt(r2.exp - r1.exp)}</b></div>
+    `;
+
+    if (charts.cmpBar) charts.cmpBar.destroy();
+    charts.cmpBar = new Chart(document.getElementById("cmpBarChart"), {
+      type: "bar",
+      data: {
+        labels: ["Kirim", "Chiqim", "Jamg'arma"],
+        datasets: [
+          { label: "1-Davr", data: [r1.inc, r1.exp, r1.inc - r1.exp], backgroundColor: "#3b82f6" },
+          { label: "2-Davr", data: [r2.inc, r2.exp, r2.inc - r2.exp], backgroundColor: "#8b5cf6" }
+        ]
+      },
+      options: { scales: { y: { ticks: { color: "#94a3b8" } }, x: { ticks: { color: "#94a3b8" } } }, plugins: { legend: { labels: { color: "#cbd5e1" } } } }
+    });
+
+    if (charts.annualBar) charts.annualBar.destroy();
+    charts.annualBar = new Chart(document.getElementById("annualBarChart"), {
+      type: "bar",
+      data: {
+        labels: DB.months.map(m => m.name),
+        datasets: [
+          { label: "Kirim", data: DB.months.map(m => calcRange(m.start, m.end).inc), backgroundColor: "#10b981" },
+          { label: "Chiqim", data: DB.months.map(m => calcRange(m.start, m.end).exp), backgroundColor: "#f43f5e" }
+        ]
+      },
+      options: { scales: { y: { ticks: { color: "#94a3b8" } }, x: { ticks: { color: "#94a3b8" } } }, plugins: { legend: { labels: { color: "#cbd5e1" } } } }
+    });
+  }
+
+  /* ================= HABIT MATRIX & CHARTS ================= */
+  function renderHabits() {
+    const ym = document.getElementById("hab-month").value;
+    const [y, m] = ym.split("-").map(Number);
+    const days = new Date(y, m, 0).getDate();
+    let html = `<tr><th class="h-name">Odatlar</th>`;
+    for (let d = 1; d <= days; d++) html += `<th class="w${Math.ceil(d/7)}">${d}</th>`;
+    html += `</tr>`;
+
+    const dailyCounts = Array(days).fill(0);
+    const habitTotals = [];
+
+    DB.habits.forEach(h => {
+      let hSum = 0;
+      html += `<tr><td class="h-name">${h.name}</td>`;
+      for (let d = 1; d <= days; d++) {
+        const dStr = `${ym}-${String(d).padStart(2, "0")}`;
+        const ok = h.doneDates.includes(dStr);
+        if (ok) { dailyCounts[d - 1]++; hSum++; }
+        html += `<td class="chk-cell ${ok ? 'done' : ''}" onclick="toggleHabit('${h.id}', '${dStr}')">${ok ? '✓' : ''}</td>`;
+      }
+      html += `</tr>`;
+      habitTotals.push(hSum);
+    });
+    document.getElementById("habit-table").innerHTML = html;
+
+    document.getElementById("habit-manage-list").innerHTML = DB.habits.map(h => `
+      <span class="badge">${h.name} <button class="icon-btn" onclick="openHabitModal('${h.id}')">✎</button><button class="icon-btn del" onclick="deleteHabit('${h.id}')">✕</button></span>
+    `).join("");
+
+    const totalH = DB.habits.length || 1;
+    const totalDone = habitTotals.reduce((a, b) => a + b, 0);
+    const totalPossible = totalH * days;
+
+    if (charts.habLine) charts.habLine.destroy();
+    charts.habLine = new Chart(document.getElementById("habLineChart"), {
+      type: "line",
+      data: { labels: Array.from({length: days}, (_, i) => i + 1), datasets: [{ data: dailyCounts.map(c => Math.round((c / totalH) * 100)), borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.2)", fill: true, tension: 0.35 }] },
+      options: { scales: { y: { min: 0, max: 100, ticks: { color: "#94a3b8" } }, x: { ticks: { color: "#94a3b8" } } }, plugins: { legend: { display: false } } }
+    });
+
+    if (charts.habBar) charts.habBar.destroy();
+    charts.habBar = new Chart(document.getElementById("habBarChart"), {
+      type: "bar",
+      data: { labels: DB.habits.map(h => h.name), datasets: [{ label: "Kun", data: habitTotals, backgroundColor: "#8b5cf6" }] },
+      options: { scales: { y: { ticks: { color: "#94a3b8" } }, x: { ticks: { color: "#94a3b8" } } }, plugins: { legend: { display: false } } }
+    });
+
+    if (charts.habPie) charts.habPie.destroy();
+    charts.habPie = new Chart(document.getElementById("habPieChart"), {
+      type: "doughnut",
+      data: { labels: ["Bajarildi", "Qoldi"], datasets: [{ data: [totalDone, Math.max(0, totalPossible - totalDone)], backgroundColor: ["#10b981", "#1e293b"], borderWidth: 0 }] },
+      options: { plugins: { legend: { labels: { color: "#cbd5e1" } } } }
+    });
+
+    document.getElementById("event-list").innerHTML = DB.events.map(ev => `
+      <div class="tx-item">
+        <div class="tx-left"><b style="text-decoration:${ev.done ? 'line-through' : 'none'}">${ev.name}</b><small>${ev.date}</small></div>
+        <div class="tx-right">
+          <button class="btn btn-sm ${ev.done ? 'btn-green' : 'btn-outline'}" onclick="toggleEvent('${ev.id}')">${ev.done ? '✓' : 'Belgilash'}</button>
+          <button class="icon-btn del" onclick="deleteEvent('${ev.id}')">✕</button>
+        </div>
+      </div>
+    `).join("") || `<p style="color:var(--muted); font-size:13px">Eventlar yo'q.</p>`;
+  }
+
+  function toggleHabit(id, dStr) {
+    const h = DB.habits.find(x => x.id === id);
+    if (!h) return;
+    if (h.doneDates.includes(dStr)) h.doneDates = h.doneDates.filter(d => d !== dStr);
+    else h.doneDates.push(dStr);
+    saveDB(); renderHabits();
+  }
+
+  function openHabitModal(id = "") {
+    document.getElementById("h-edit-id").value = id;
+    document.getElementById("h-modal-title").innerText = id ? "Odatni tahrirlash" : "Yangi odat";
+    document.getElementById("h-name").value = id ? DB.habits.find(x => x.id === id).name : "";
+    document.getElementById("habit-modal").classList.remove("hidden");
+  }
+
+  function saveHabit() {
+    const id = document.getElementById("h-edit-id").value;
+    const name = document.getElementById("h-name").value.trim();
+    if (!name) return;
+    if (id) DB.habits.find(x => x.id === id).name = name;
+    else { DB.habits.push({ id: "h" + Date.now(), name, doneDates: [] }); pushSheets({ action: "addHabit", name, days: ["0","1","2","3","4","5","6"] }); }
+    saveDB(); closeModals(); renderHabits();
+  }
+
+  function deleteHabit(id) {
+    if (!confirm("Odatni o'chirasizmi?")) return;
+    DB.habits = DB.habits.filter(x => x.id !== id);
+    saveDB(); renderHabits();
+  }
+
+  function openEventModal() {
+    document.getElementById("ev-date").value = today;
+    document.getElementById("ev-name").value = "";
+    document.getElementById("event-modal").classList.remove("hidden");
+  }
+
+  function saveEvent() {
+    const name = document.getElementById("ev-name").value.trim();
+    if (!name) return;
+    const obj = { id: "ev" + Date.now(), date: document.getElementById("ev-date").value, name, done: false };
+    DB.events.push(obj);
+    pushSheets({ action: "addEvent", ...obj });
+    saveDB(); closeModals(); renderHabits();
+  }
+
+  function toggleEvent(id) { const ev = DB.events.find(x => x.id === id); if (ev) { ev.done = !ev.done; saveDB(); renderHabits(); } }
+  function deleteEvent(id) { DB.events = DB.events.filter(x => x.id !== id); saveDB(); renderHabits(); }
+
+  /* ================= GOALS (ROADMAP + PROGRESS BY PROGRESS) ================= */
+  function renderGoals() {
+    document.getElementById("goal-list").innerHTML = DB.goals.map(g => {
+      const cur = Number(g.currentNum || 0);
+      const tgt = Number(g.targetNum || 100);
+      const unit = g.unit || g.target || "%";
+      const pct = tgt > 0 ? Math.min(100, Math.round((cur / tgt) * 100)) : (g.done ? 100 : 0);
+      return `
+      <div class="tx-item" style="flex-direction:column; align-items:stretch">
+        <div class="toolbar">
+          <div class="tx-left">
+            <b style="text-decoration:${g.done ? 'line-through' : 'none'}">${g.title}</b>
+            <small>${g.deadline || "—"} • ${cur} / ${tgt} ${unit} (${pct}%)</small>
+          </div>
+          <div class="tx-right">
+            <button class="btn btn-sm btn-primary" onclick="openGoalProgModal('${g.id}')">+ Progress</button>
+            <button class="btn btn-sm ${g.done ? 'btn-green' : 'btn-outline'}" onclick="toggleGoal('${g.id}')">${g.done ? '✓ Tayyor' : 'Bajarish'}</button>
+            <button class="icon-btn" onclick="openGoalModal('${g.id}')">✎</button>
+            <button class="icon-btn del" onclick="deleteGoal('${g.id}')">✕</button>
+          </div>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join("") || `<p style="color:var(--muted); font-size:13px">Maqsadlar yo'q.</p>`;
+  }
+
+  function openGoalModal(id = "") {
+    document.getElementById("g-edit-id").value = id;
+    if (id) {
+      const g = DB.goals.find(x => x.id === id);
+      document.getElementById("g-modal-title").innerText = "Maqsadni tahrirlash";
+      document.getElementById("g-title").value = g.title;
+      document.getElementById("g-date").value = g.deadline || "";
+      document.getElementById("g-current").value = g.currentNum || 0;
+      document.getElementById("g-target-num").value = g.targetNum || 100;
+      document.getElementById("g-unit").value = g.unit || g.target || "%";
+    } else {
+      document.getElementById("g-modal-title").innerText = "Yangi maqsad";
+      document.getElementById("g-title").value = "";
+      document.getElementById("g-date").value = today;
+      document.getElementById("g-current").value = 0;
+      document.getElementById("g-target-num").value = 100;
+      document.getElementById("g-unit").value = "%";
+    }
+    document.getElementById("goal-modal").classList.remove("hidden");
+  }
+
+  function saveGoal() {
+    const id = document.getElementById("g-edit-id").value;
+    const title = document.getElementById("g-title").value.trim();
+    if (!title) return;
+    const cur = Number(document.getElementById("g-current").value || 0);
+    const tgt = Number(document.getElementById("g-target-num").value || 100);
+    const unit = document.getElementById("g-unit").value.trim() || "%";
+    const obj = { id: id || "g" + Date.now(), title, deadline: document.getElementById("g-date").value, currentNum: cur, targetNum: tgt, unit, target: `${cur}/${tgt} ${unit}`, done: cur >= tgt };
+    if (id) {
+      const idx = DB.goals.findIndex(x => x.id === id);
+      if (idx > -1) DB.goals[idx] = obj;
+    } else {
+      DB.goals.push(obj);
+      pushSheets({ action: "addRoadmap", ...obj });
+    }
+    saveDB(); closeModals(); renderGoals();
+  }
+
+  function openGoalProgModal(id) {
+    const g = DB.goals.find(x => x.id === id);
+    if (!g) return;
+    document.getElementById("gp-id").value = id;
+    document.getElementById("gp-title").innerText = `${g.title} (${g.currentNum || 0} / ${g.targetNum || 100} ${g.unit || "%"})`;
+    document.getElementById("gp-add").value = "";
+    document.getElementById("goal-prog-modal").classList.remove("hidden");
+  }
+
+  function addGoalProgress() {
+    const id = document.getElementById("gp-id").value;
+    const addVal = Number(document.getElementById("gp-add").value || 0);
+    const g = DB.goals.find(x => x.id === id);
+    if (!g || !addVal) return;
+    g.currentNum = Number(g.currentNum || 0) + addVal;
+    if (g.targetNum && g.currentNum >= g.targetNum) g.done = true;
+    saveDB(); closeModals(); renderGoals();
+  }
+
+  function toggleGoal(id) { const g = DB.goals.find(x => x.id === id); if (g) { g.done = !g.done; saveDB(); renderGoals(); } }
+  function deleteGoal(id) { if (confirm("Maqsadni o'chirasizmi?")) { DB.goals = DB.goals.filter(x => x.id !== id); saveDB(); renderGoals(); } }
+
+  /* ================= KATEGORIYALAR ================= */
+  function renderCats() {
+    document.getElementById("cat-badges").innerHTML = DB.categories.map(c => `
+      <span class="badge">${c} <button class="icon-btn del" onclick="deleteCategory('${c}')">✕</button></span>
+    `).join("");
+  }
+
+  function addCategory() {
+    const name = document.getElementById("new-cat-name").value.trim();
+    if (!name || DB.categories.includes(name)) return;
+    DB.categories.push(name);
+    document.getElementById("new-cat-name").value = "";
+    saveDB(); renderCats();
+  }
+
+  function deleteCategory(name) {
+    if (!confirm(`"${name}" kategoriyasini o'chirasizmi?`)) return;
+    DB.categories = DB.categories.filter(c => c !== name);
+    saveDB(); renderCats();
+  }
+
+  /* ================= DAILY ROUTINE (7-DAY WEEKLY + CALENDAR DATE) ================= */
+  const weekDays = [
+    { key: "1", label: "Dushanba" }, { key: "2", label: "Seshanba" }, { key: "3", label: "Chorshanba" },
+    { key: "4", label: "Payshanba" }, { key: "5", label: "Juma" }, { key: "6", label: "Shanba" }, { key: "0", label: "Yakshanba" }
+  ];
+
+  function toggleRoutineDateInput() {
+    const isDate = document.getElementById("r-days").value === "DATE";
+    document.getElementById("r-specific-date").classList.toggle("hidden", !isDate);
+  }
+
+  function renderRoutine() {
+    if (!DB.routines) DB.routines = [];
+    const filter = document.getElementById("routine-day-filter").value;
+    const calDate = document.getElementById("routine-cal-date").value || today;
+    document.getElementById("cal-date-label").innerText = calDate;
+
+    // 1. Kalendar kun uchun maxsus tartib
+    const calList = DB.routines.filter(r => r.days === "DATE" && r.specificDate === calDate).sort((a,b) => a.time.localeCompare(b.time));
+    document.getElementById("cal-routine-list").innerHTML = calList.map(r => {
+      const slotKey = `${calDate}_CAL`;
+      const isDone = (r.doneDates || []).includes(slotKey);
+      return `<div class="tx-item">
+        <div class="tx-left"><b style="text-decoration:${isDone?'line-through':'none'}"><span style="color:var(--amber)">${r.time}</span> ${r.title}</b></div>
+        <div class="tx-right">
+          <button class="btn btn-sm ${isDone?'btn-green':'btn-outline'}" onclick="toggleRoutine('${r.id}','${slotKey}')">${isDone?'✓':'Bajarish'}</button>
+          <button class="icon-btn" onclick="openRoutineModal('${r.id}')">✎</button>
+          <button class="icon-btn del" onclick="deleteRoutine('${r.id}')">✕</button>
+        </div>
+      </div>`;
+    }).join("") || `<p style="color:var(--muted); font-size:12px; margin:0">Bu sana uchun maxsus tartib kiritilmagan.</p>`;
+
+    // 2. Haftalik oyna (barcha 7 kun birdaniga yoki tanlangan 1 kun)
+    const daysToShow = filter === "ALL" ? weekDays : weekDays.filter(d => d.key === filter);
+    let totalItems = 0, doneItems = 0;
+
+    if (filter === "ALL") {
+      document.getElementById("routine-list").innerHTML = `<div class="week-grid">` + daysToShow.map(d => {
+        const dayTasks = DB.routines.filter(r => r.days !== "DATE" && (r.days === "ALL" || r.days.split(",").includes(d.key))).sort((a,b) => a.time.localeCompare(b.time));
+        return `<div class="day-col">
+          <div class="day-col-header"><span>${d.label}</span><small style="color:var(--muted)">${dayTasks.length}</small></div>
+          ${dayTasks.map(r => {
+            const slotKey = `${today}_${d.key}`;
+            const isDone = (r.doneDates || []).includes(slotKey);
+            totalItems++; if (isDone) doneItems++;
+            return `<div class="day-card ${isDone?'done':''}">
+              <div style="color:var(--cyan); font-weight:700">${r.time}</div>
+              <div style="margin:3px 0 6px; text-decoration:${isDone?'line-through':'none'}">${r.title}</div>
+              <div class="row" style="gap:4px">
+                <button class="btn btn-sm ${isDone?'btn-green':'btn-outline'}" style="flex:1; padding:3px" onclick="toggleRoutine('${r.id}','${slotKey}')">${isDone?'✓':'Belgilash'}</button>
+                <button class="icon-btn" onclick="openRoutineModal('${r.id}')">✎</button>
+                <button class="icon-btn del" onclick="deleteRoutine('${r.id}')">✕</button>
+              </div>
+            </div>`;
+          }).join("") || `<small style="color:var(--muted)">Bo'sh</small>`}
+        </div>`;
+      }).join("") + `</div>`;
+    } else {
+      const d = daysToShow[0];
+      const dayTasks = DB.routines.filter(r => r.days !== "DATE" && (r.days === "ALL" || r.days.split(",").includes(d.key))).sort((a,b) => a.time.localeCompare(b.time));
+      document.getElementById("routine-list").innerHTML = dayTasks.map(r => {
+        const slotKey = `${today}_${d.key}`;
+        const isDone = (r.doneDates || []).includes(slotKey);
+        totalItems++; if (isDone) doneItems++;
+        return `<div class="tx-item">
+          <div class="tx-left"><b style="text-decoration:${isDone?'line-through':'none'}"><span style="color:var(--cyan); margin-right:6px">${r.time}</span> ${r.title}</b></div>
+          <div class="tx-right">
+            <button class="btn btn-sm ${isDone?'btn-green':'btn-outline'}" onclick="toggleRoutine('${r.id}','${slotKey}')">${isDone?'✓ Bajarildi':'Belgilash'}</button>
+            <button class="icon-btn" onclick="openRoutineModal('${r.id}')">✎</button>
+            <button class="icon-btn del" onclick="deleteRoutine('${r.id}')">✕</button>
+          </div>
+        </div>`;
+      }).join("") || `<p style="color:var(--muted); font-size:13px">Bu kun uchun routine bloklari yo'q.</p>`;
+    }
+
+    const pct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+    document.getElementById("routine-progress-text").innerText = `${pct}% bajarildi`;
+  }
+
+  function openRoutineModal(id = "", isCalSpecific = false) {
+    document.getElementById("r-edit-id").value = id;
+    if (id) {
+      const r = DB.routines.find(x => x.id === id);
+      document.getElementById("r-modal-title").innerText = "Routine blokini tahrirlash";
+      document.getElementById("r-time").value = r.time;
+      document.getElementById("r-title").value = r.title;
+      document.getElementById("r-days").value = r.days;
+      document.getElementById("r-specific-date").value = r.specificDate || today;
+    } else {
+      document.getElementById("r-modal-title").innerText = "Routine bloki qo'shish";
+      document.getElementById("r-time").value = "";
+      document.getElementById("r-title").value = "";
+      document.getElementById("r-days").value = isCalSpecific ? "DATE" : "ALL";
+      document.getElementById("r-specific-date").value = document.getElementById("routine-cal-date").value || today;
+    }
+    toggleRoutineDateInput();
+    document.getElementById("routine-modal").classList.remove("hidden");
+  }
+
+  function saveRoutine() {
+    if (!DB.routines) DB.routines = [];
+    const id = document.getElementById("r-edit-id").value;
+    const time = document.getElementById("r-time").value.trim();
+    const title = document.getElementById("r-title").value.trim();
+    const days = document.getElementById("r-days").value;
+    const specificDate = days === "DATE" ? document.getElementById("r-specific-date").value : "";
+    if (!time || !title) return alert("Vaqt va nomini kiriting!");
+    if (id) {
+      const r = DB.routines.find(x => x.id === id);
+      if (r) { r.time = time; r.title = title; r.days = days; r.specificDate = specificDate; }
+    } else {
+      DB.routines.push({ id: "r" + Date.now(), time, title, days, specificDate, doneDates: [] });
+    }
+    saveDB(); closeModals(); renderRoutine();
+  }
+
+  function toggleRoutine(id, dateStr) {
+    const r = DB.routines.find(x => x.id === id);
+    if (!r) return;
+    if (!r.doneDates) r.doneDates = [];
+    if (r.doneDates.includes(dateStr)) r.doneDates = r.doneDates.filter(d => d !== dateStr);
+    else r.doneDates.push(dateStr);
+    saveDB(); renderRoutine();
+  }
+
+  function deleteRoutine(id) {
+    if (!confirm("Routine blokini o'chirasizmi?")) return;
+    DB.routines = DB.routines.filter(x => x.id !== id);
+    saveDB(); renderRoutine();
+  }
+
+  function renderAll() {
+    renderFinance();
+    renderHabits();
+    renderRoutine();
+    renderGoals();
+    renderCats();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
